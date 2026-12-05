@@ -1,21 +1,15 @@
 # Site settings
 title: David Mai, Ph.D.
-email: davidmai.macro@gmail.com
+email: davidmai.phd@gmail.com
 url: https://davemai.github.io
 description: Postdoc at Fred Hutchinson Cancer Research Center
-
-# API Key for Google Maps
-google_maps_javascript_api_key: "AIzaSyCpjWmOIMYcXH6Apz0AiXe2co2A27QTHFs"
 
 # Color settings (hex-codes without the leading hash-tag)
 color:
   primary-dark: '#000000'
   links: '#219ab3'
 
-# Footer settings
-footer: 
-
-# Social networks usernames (many more available: google-plus, flickr, dribbble, pinterest, instagram, tumblr, linkedin, etc.)
+# Social links shown in the footer; title is the Font Awesome 4 icon name (google-scholar uses a custom SVG)
 social:
   - title: google-scholar
     url: https://scholar.google.com/citations?hl=en&user=QxvBXkYAAAAJ
@@ -39,5 +33,3 @@ shop:
 # Build settings
 markdown: kramdown
 permalink: pretty
-include:
-  - fonts
