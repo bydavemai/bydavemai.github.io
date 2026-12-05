@@ -89,10 +89,10 @@ a:focus {
     background-color: {{ site.color.primary-dark }};
 }
 
+/* Same width and padding as .content-column, so the links share the text's left edge at every width */
 .navbar-custom .nav-row {
     display: flex;
-    justify-content: flex-end;
-    max-width: 1170px;
+    max-width: 560px;
     margin: 0 auto;
     padding: 0 24px;
 }
