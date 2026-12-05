@@ -402,6 +402,13 @@ footer {
     transition: color .12s ease;
 }
 
+/* Inline SVG icons sized to match Font Awesome's fixed-width glyphs */
+.social-links .social-icon {
+    width: 1.2857em;
+    height: 1em;
+    vertical-align: -0.125em;
+}
+
 .social-links a:hover,
 .social-links a:focus {
     color: var(--text-primary);
@@ -433,12 +440,6 @@ img::-moz-selection {
 
 body {
     webkit-tap-highlight-color: rgba(255,255,255,.2);
-}
-
-.bluesky-icon {
-    width: 1em;
-    height: 1em;
-    vertical-align: -0.125em;
 }
 
 /* Blog Styles */

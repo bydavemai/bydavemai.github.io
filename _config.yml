@@ -17,10 +17,8 @@ footer:
 
 # Social networks usernames (many more available: google-plus, flickr, dribbble, pinterest, instagram, tumblr, linkedin, etc.)
 social:
-  - title: google
+  - title: google-scholar
     url: https://scholar.google.com/citations?hl=en&user=QxvBXkYAAAAJ
-  - title: bluesky
-    url: https://bsky.app/profile/davemai.bsky.social
   - title: linkedin
     url: https://www.linkedin.com/in/davemai
   - title: instagram
