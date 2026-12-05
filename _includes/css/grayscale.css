@@ -70,84 +70,88 @@ a:focus {
     color: var(--text-primary);
 }
 
+/* Navbar: transparent at the top of the page, solid black once scrolled (grayscale.js toggles .top-nav-collapse) */
 .navbar-custom {
     margin-bottom: 0;
-    border-bottom: 1px solid rgba(255,255,255,.3);
+    padding: 20px 0;
+    border-bottom: 1px solid transparent;
     font-family: var(--font-sans);
     font-size: var(--text-base);
+    background-color: transparent;
+    -webkit-transition: background .5s ease-in-out, padding .5s ease-in-out, border-color .5s ease-in-out;
+    -moz-transition: background .5s ease-in-out, padding .5s ease-in-out, border-color .5s ease-in-out;
+    transition: background .5s ease-in-out, padding .5s ease-in-out, border-color .5s ease-in-out;
+}
+
+.navbar-custom.top-nav-collapse {
+    padding: 0;
+    border-bottom-color: rgba(255,255,255,.3);
     background-color: {{ site.color.primary-dark }};
 }
 
-.navbar-custom .navbar-toggle {
-    padding: 4px 6px;
-    font-size: 16px;
-    color: #fff;
-    border: none;
-    background-color: transparent;
-    margin-top: 12px;
+.navbar-custom .nav-row {
+    display: flex;
+    justify-content: flex-end;
+    max-width: 1170px;
+    margin: 0 auto;
+    padding: 0 24px;
 }
 
-.navbar-custom .navbar-toggle .icon-bar {
-    background-color: #fff;
-}
-
-.navbar-custom .navbar-toggle:hover,
-.navbar-custom .navbar-toggle:focus,
-.navbar-custom .navbar-toggle:active {
-    outline: 0;
-    background-color: transparent;
-}
-
-.navbar-custom a,
-.navbar-custom .nav li a {
-    color: var(--text-secondary);
+.navbar-custom .nav-links {
+    display: flex;
+    gap: 30px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
 /* Slow fade matches the navbar background fade when it collapses on scroll */
-.navbar-custom .nav li a {
+.navbar-custom .nav-links a {
+    display: block;
+    padding: 13px 0;
+    line-height: var(--line-base);
+    color: var(--text-secondary);
     -webkit-transition: color .5s ease-in-out;
     -moz-transition: color .5s ease-in-out;
     transition: color .5s ease-in-out;
 }
 
-.navbar-custom .nav li a:hover,
-.navbar-custom .nav li a:focus {
+.navbar-custom .nav-links a:hover,
+.navbar-custom .nav-links a:focus {
     outline: 0;
     color: var(--text-primary);
-    background-color: transparent;
     transition-duration: .12s;
 }
 
-@media(min-width:768px) {
-    .navbar {
-        padding: 20px 0;
-        border-bottom: 0;
-        background: 0 0;
-        -webkit-transition: background .5s ease-in-out,padding .5s ease-in-out;
-        -moz-transition: background .5s ease-in-out,padding .5s ease-in-out;
-        transition: background .5s ease-in-out,padding .5s ease-in-out;
-    }
+/* White links while the navbar is transparent over the home intro photo */
+.has-intro .navbar-custom:not(.top-nav-collapse) .nav-links a {
+    color: var(--text-primary);
+}
 
-    /* White links while the navbar is transparent over the home intro photo */
-    .has-intro .navbar-custom:not(.top-nav-collapse) .nav li a {
-        color: var(--text-primary);
-    }
-
-    .top-nav-collapse {
-        padding: 0;
-        background-color: {{ site.color.primary-dark }};
-    }
-
-    .navbar-custom.top-nav-collapse {
-        border-bottom: 1px solid rgba(255,255,255,.3);
+/* Narrow screens: tighter spacing so the links stay on one line */
+@media(max-width:767px) {
+    .navbar-custom .nav-links {
+        gap: 24px;
     }
 }
 
+@media(max-width:480px) {
+    .navbar-custom .nav-links {
+        gap: 20px;
+    }
+}
+
+/* Height follows the photo's 3:2 shape, capped at the window height, so it scales smoothly at every width */
 .intro {
-    display: table;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     width: 100%;
-    height: auto;
-    padding: 100px 0;
+    height: 100vh;
+    height: min(100vh, 66.667vw);
+    min-height: 240px;
+    padding: 0 24px;
     text-align: center;
     color: #fff;
     background: url(/img/garibaldi-bg-lake-only.JPG) no-repeat bottom center scroll;
@@ -158,24 +162,16 @@ a:focus {
     -o-background-size: cover;
 }
 
-.intro .intro-body {
-    display: table-cell;
-    vertical-align: middle;
+/* Lifts the text above the horizon; shrinks with the photo */
+.intro .intro-text {
+    margin: 0 0 100px;
+    margin-bottom: min(100px, 8vw);
 }
 
-@media(min-width:768px) {
-    .intro {
-        height: 100%;
-        padding: 0;
-    }
-
-    .intro .intro-body .intro-text {
-        margin-bottom: 100px;
-    }
-}
-
+/* Space above sections grows smoothly with the window (40px on phones up to 100px) */
 .content-section {
     padding-top: 40px;
+    padding-top: clamp(40px, 10vw, 100px);
 }
 
 /* Single centered column for all page content, with breathing room on both sides */
@@ -183,12 +179,6 @@ a:focus {
     max-width: 560px;
     margin: 0 auto;
     padding: 0 24px;
-}
-
-@media(min-width:768px) {
-    .content-section {
-        padding-top: 100px;
-    }
 }
 
 .btn {
