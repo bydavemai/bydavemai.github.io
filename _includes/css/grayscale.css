@@ -4,7 +4,7 @@
  * For details, see http://www.apache.org/licenses/LICENSE-2.0.
  */
 
-/* Type scale: one weight (400), sizes 15 / 18 / 20 / 24px */
+/* Type: one size (15px) and one weight (400) for all text, headings included */
 :root {
     --font-sans: "Geist", sans-serif;
     --text-primary: #fff;
@@ -41,21 +41,13 @@ h6 {
 }
 
 h1,
-h2 {
-    font-size: 24px;
-    line-height: 32px;
-}
-
-h3 {
-    font-size: 20px;
-    line-height: 24px;
-}
-
+h2,
+h3,
 h4,
 h5,
 h6 {
-    font-size: 18px;
-    line-height: 24px;
+    font-size: var(--text-base);
+    line-height: var(--line-base);
 }
 
 p {
@@ -212,8 +204,8 @@ a:focus {
 }
 
 .intro .intro-body .brand-heading {
-    font-size: 24px;
-    line-height: 32px;
+    font-size: var(--text-base);
+    line-height: var(--line-base);
 /*     font-size: 30px;
     white-space: nowrap;
     margin-left: -100%;
@@ -237,7 +229,7 @@ a:focus {
     }
 
     .intro .intro-body .brand-heading {
-        font-size: 24px;
+        font-size: var(--text-base);
     }
 
     .intro .intro-body .intro-text {
@@ -460,8 +452,8 @@ body {
 .blog-post-preview h3,
 .blog-post-item h3 {
     margin-bottom: 10px;
-    font-size: 20px;
-    line-height: 24px;
+    font-size: var(--text-base);
+    line-height: var(--line-base);
 }
 
 .blog-post-preview h3 a,
