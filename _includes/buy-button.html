@@ -6,10 +6,10 @@
 {% assign product = include.product %}
 <div class="product-buy">
     {% if product.sold_out %}
-    <span class="btn btn-default disabled">sold out</span>
+    <span class="btn btn-default disabled">Sold out</span>
     {% elsif product.buy_url %}
-    <a class="btn btn-default" href="{{ product.buy_url }}">buy</a>
+    <a class="btn btn-default" href="{{ product.buy_url }}">Buy</a>
     {% else %}
-    <span class="btn btn-default disabled">coming soon</span>
+    <span class="btn btn-default disabled">Coming soon</span>
     {% endif %}
 </div>

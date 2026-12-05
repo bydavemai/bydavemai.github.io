@@ -1,6 +1,7 @@
     <!-- Footer -->
     <footer>
-        <div class="container text-center">
-            <p>copyright &copy; {{ site.footer }} 20{{ site.time | date: '%y' }}</p>
+        <div class="content-column">
+            {% include social-links.html %}
+            <p>Copyright &copy; {{ site.footer }} 20{{ site.time | date: '%y' }}</p>
         </div>
     </footer>

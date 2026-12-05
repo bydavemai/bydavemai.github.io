@@ -12,24 +12,17 @@
             </div>
             <div class="collapse navbar-collapse navbar-right navbar-main-collapse">
                 <ul class="nav navbar-nav">
-                    <!-- Hidden li included to remove active class from about link when scrolled up past about section -->
                     <li class="no-highlight">
                         {% if page.url == "/" %}<a class="page-scroll" href="#page-top">&#9675;</a>{% else %}<a href="/">&#9675;</a>{% endif %}
                     </li>
                     <li>
-                        {% if page.url == "/" %}<a class="page-scroll" href="#about">about</a>{% else %}<a href="/#about">about</a>{% endif %}
+                        <a href="https://davemai.substack.com/">Thoughts</a>
                     </li>
                     <li>
-                        <a href="https://davemai.substack.com/">thoughts</a>
+                        <a href="/creations/">Creations</a>
                     </li>
                     <li>
-                        <a href="/creations/">creations</a>
-                    </li>
-                    <li>
-                        <a href="/shop/">shop</a>
-                    </li>
-                    <li>
-                        {% if page.url == "/" %}<a class="page-scroll" href="#contact">contact</a>{% else %}<a href="/#contact">contact</a>{% endif %}
+                        <a href="/shop/">Shop</a>
                     </li>
                 </ul>
             </div>

@@ -1,9 +1,9 @@
 ---
 layout: subpage
-title: shop - sieve forms
+title: Shop
 ---
 
-<h2>shop - sieve forms</h2>
+<h2>Shop</h2>
 {% assign products = site.products | sort: "order" %}
 {% if products.size > 0 %}
 <div class="product-grid">
@@ -20,5 +20,5 @@ title: shop - sieve forms
     {% endfor %}
 </div>
 {% else %}
-<p>nothing for sale yet. check back soon.</p>
+<p>Nothing for sale yet. Check back soon.</p>
 {% endif %}
