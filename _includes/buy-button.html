@@ -8,7 +8,7 @@
     {% if product.sold_out %}
     <span class="btn btn-default disabled">Sold out</span>
     {% elsif product.buy_url %}
-    <a class="btn btn-default" href="{{ product.buy_url }}">Buy</a>
+    <a class="btn btn-default" href="{{ product.buy_url }}" target="_blank" rel="noopener noreferrer">Buy</a>
     {% else %}
     <span class="btn btn-default disabled">Coming soon</span>
     {% endif %}
