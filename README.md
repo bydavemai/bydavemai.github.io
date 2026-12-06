@@ -1,1 +1,24 @@
+# bydavemai.github.io
 
+Personal site for David Mai, built with Jekyll and served by GitHub Pages at
+https://bydavemai.github.io. Pushing to `master` rebuilds the site.
+
+## Layout
+
+- `index.html` – home page (`_layouts/default.html`: intro photo, about, footer)
+- `creations/`, `shop/` – subpages (`_layouts/subpage.html`)
+- `_includes/` – shared pieces: nav, footer and social links, `<head>`, styles
+- `_includes/css/grayscale.css` – all site styles (Bootstrap 3 is bundled alongside)
+- `js/grayscale.js` – navbar scroll state, smooth scroll, typewriter tagline
+- `_config.yml` – site title, email, URL, and footer social links
+
+## Adding a shop product
+
+1. Copy `_products/sesame-sticker.md` to `_products/<name>.md`; the filename
+   becomes the URL (`/shop/<name>/`).
+2. Put the photo in `img/shop/` (resize to ~1200px wide first) and set `image`.
+3. Fill in `title`, `price`, `order`, and the description below the front matter.
+4. Leave `buy_url` blank to show "Coming soon", set it to a checkout link to
+   show "Buy", or set `sold_out: true`. Purchase logic lives in
+   `_includes/buy-button.html`.
+5. Add `published: false` to hide an item without deleting it.

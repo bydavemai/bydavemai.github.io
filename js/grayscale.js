@@ -4,31 +4,33 @@
  * For details, see http://www.apache.org/licenses/LICENSE-2.0.
  */
 
-// jQuery to collapse the navbar on scroll
-$(window).scroll(function() {
-    if ($(".navbar").offset().top > 50) {
-        $(".navbar-fixed-top").addClass("top-nav-collapse");
-    } else {
-        $(".navbar-fixed-top").removeClass("top-nav-collapse");
-    }
-});
+// Navbar turns solid once the page scrolls past 50px; also checked on load,
+// so a page reopened mid-scroll starts in the right state
+var navbar = document.querySelector('.navbar-fixed-top');
 
-// jQuery for page scrolling feature - requires jQuery Easing plugin
-$(function() {
-    $('a.page-scroll').bind('click', function(event) {
-        var $anchor = $(this);
-        $('html, body').stop().animate({
-            scrollTop: $($anchor.attr('href')).offset().top
-        }, 1500, 'easeInOutExpo');
+function updateNavbar() {
+    navbar.classList.toggle('top-nav-collapse', window.scrollY > 50);
+}
+
+window.addEventListener('scroll', updateNavbar, { passive: true });
+updateNavbar();
+
+// Smooth scroll for in-page links (the home page's ○ link)
+document.querySelectorAll('a.page-scroll').forEach(function(link) {
+    link.addEventListener('click', function(event) {
+        var target = document.querySelector(link.getAttribute('href'));
+        if (!target) return;
         event.preventDefault();
+        window.scrollTo({ top: target.offsetTop, behavior: 'smooth' });
     });
 });
 
-// remove the focused state after click,
-// otherwise bootstrap will still highlight the link
-$("a").mouseup(function(){
-    $(this).blur();
-})
+// Drop focus after a mouse click so links don't stay highlighted;
+// keyboard focus is unaffected and styled with :focus-visible
+document.addEventListener('mouseup', function(event) {
+    var link = event.target.closest('a');
+    if (link) link.blur();
+});
 
 // typewriting script
 var TxtType = function(el, toRotate, period) {

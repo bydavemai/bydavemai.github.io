@@ -70,6 +70,16 @@ a:focus {
     color: var(--text-primary);
 }
 
+/* Keyboard focus only (never on mouse clicks): a thin underline instead of the browser outline */
+a:focus {
+    outline: 0;
+}
+
+a:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
 /* Navbar: transparent at the top of the page, solid black once scrolled (grayscale.js toggles .top-nav-collapse) */
 .navbar-custom {
     margin-bottom: 0;
@@ -238,6 +248,11 @@ footer {
     color: var(--text-primary);
 }
 
+/* Icons can't take a text underline, so draw one below them for keyboard focus */
+.social-links a:focus-visible {
+    box-shadow: 0 2px 0 currentColor;
+}
+
 footer p {
     margin: 0;
 }
@@ -308,8 +323,10 @@ img::-moz-selection {
     text-decoration: none;
 }
 
-.product-card a:hover h4 {
-    color: {{ site.color.links }};
+/* Names are already white, so hover gently dims the photo instead of recoloring the text */
+.product-card a:hover .product-card-image img,
+.product-card a:focus-visible .product-card-image img {
+    opacity: .85;
 }
 
 .product-card h4 {
@@ -330,6 +347,7 @@ img::-moz-selection {
     object-fit: cover;
     border-radius: 4px;
     display: block;
+    transition: opacity .12s ease;
 }
 
 .product-price {
