@@ -1,4 +1,4 @@
-# bydavemai.github.io
+# Website
 
 Personal site for David Mai, built with Jekyll and served by GitHub Pages at
 https://bydavemai.github.io. Pushing to `master` rebuilds the site.
