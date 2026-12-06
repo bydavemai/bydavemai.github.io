@@ -11,7 +11,7 @@ title: Shop
     <div class="product-card">
         <a href="{{ product.url | prepend: site.baseurl }}">
             <div class="product-card-image">
-                <img src="{{ product.image | prepend: site.baseurl }}" alt="{{ product.title }}">
+                <img src="{{ product.image | prepend: site.baseurl }}" alt="{{ product.title }}" {% if product.image_position %}style="object-position: {{ product.image_position }}"{% endif %}>
             </div>
             <h4>{{ product.title }}</h4>
         </a>

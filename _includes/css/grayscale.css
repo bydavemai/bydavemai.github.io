@@ -335,7 +335,10 @@ img::-moz-selection {
     line-height: var(--line-base);
 }
 
-.product-card-image {
+/* Every shop photo is shown as a square, whatever shape the uploaded file is;
+   set image_position on a product to choose which part of the photo stays in frame */
+.product-card-image,
+.product-detail-image {
     overflow: hidden;
     aspect-ratio: 1;
 }

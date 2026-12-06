@@ -17,6 +17,9 @@ https://bydavemai.github.io. Pushing to `master` rebuilds the site.
 1. Copy `_products/sesame-sticker.md` to `_products/<name>.md`; the filename
    becomes the URL (`/shop/<name>/`).
 2. Put the photo in `img/shop/` (resize to ~1200px wide first) and set `image`.
+   Any shape works: the site always shows shop photos as squares, cropped from
+   the center. If the crop cuts off the subject, add e.g.
+   `image_position: center 30%` (horizontal, then vertical) to shift it.
 3. Fill in `title`, `price`, `order`, and the description below the front matter.
 4. Leave `buy_url` blank to show "Coming soon", set it to a checkout link to
    show "Buy", or set `sold_out: true`. Purchase logic lives in

@@ -5,7 +5,7 @@ layout: subpage
 <p class="product-back"><a href="{{ "/shop/" | prepend: site.baseurl }}">&larr; Shop</a></p>
 <div class="product-detail">
     <div class="product-detail-image">
-        <img src="{{ page.image | prepend: site.baseurl }}" alt="{{ page.title }}">
+        <img src="{{ page.image | prepend: site.baseurl }}" alt="{{ page.title }}" {% if page.image_position %}style="object-position: {{ page.image_position }}"{% endif %}>
     </div>
     <div class="product-detail-info">
         <h2>{{ page.title }}</h2>
