@@ -9,14 +9,17 @@ color:
   primary-dark: '#000000'
   links: '#219ab3'
 
-# Social links shown in the footer; title is the Font Awesome 4 icon name (google-scholar uses a custom SVG)
+# Social links shown in the footer. title is the Font Awesome 4 icon name, or with svg: true,
+# the name of an icon file in _includes/icons/ (brand logos from Simple Icons, CC0)
 social:
   - title: google-scholar
+    svg: true
     url: https://scholar.google.com/citations?hl=en&user=QxvBXkYAAAAJ
   - title: linkedin
     url: https://www.linkedin.com/in/bydavemai
   - title: instagram
-    url: https://www.instagram.com/bydavemai/
+    svg: true
+    url: https://www.instagram.com/bydavemai
   - title: github
     url: https://github.com/bydavemai
 
