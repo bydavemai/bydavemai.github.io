@@ -1,7 +1,8 @@
 # Website
 
 Personal site for David Mai, built with Jekyll and served by GitHub Pages at
-https://bydavemai.github.io. Pushing to `master` rebuilds the site.
+https://bydavemai.com (custom domain set by the `CNAME` file; DNS is on
+Cloudflare). Pushing to `master` rebuilds the site.
 
 ## Layout
 
