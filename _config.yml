@@ -1,7 +1,7 @@
 # Site settings
 title: David Mai, Ph.D.
 email: davidmai.phd@gmail.com
-url: https://davemai.github.io
+url: https://bydavidmai.github.io
 description: Postdoc at Fred Hutchinson Cancer Research Center
 
 # Color settings (hex-codes without the leading hash-tag)
@@ -18,7 +18,7 @@ social:
   - title: instagram
     url: https://www.instagram.com/dmai.makes/
   - title: github
-    url: https://github.com/davemai
+    url: https://github.com/bydavidmai
 
 # Shop: each product is a file in _products/ and gets its own page at /shop/<name>/
 collections:
