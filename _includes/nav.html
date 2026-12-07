@@ -1,18 +1,20 @@
-    <!-- Navigation: always inline (no hamburger menu), pinned to the far left -->
+    <!-- Navigation: always inline (no hamburger menu), pinned to the far left.
+         The current page's link gets .active: white with a small square marker,
+         except home, where the ○ fills in to ● instead. -->
     <nav class="navbar navbar-custom navbar-fixed-top" role="navigation">
         <div class="nav-row">
             <ul class="nav-links">
                 <li>
-                    {% if page.url == "/" %}<a class="page-scroll" href="#page-top" aria-label="home">&#9675;</a>{% else %}<a href="/" aria-label="home">&#9675;</a>{% endif %}
+                    {% if page.url == "/" %}<a class="page-scroll active home-active" href="#page-top" aria-label="home" aria-current="page">&#9679;</a>{% else %}<a href="/" aria-label="home">&#9675;</a>{% endif %}
                 </li>
                 <li>
                     <a href="https://bydavemai.substack.com/" target="_blank" rel="noopener noreferrer">Thoughts</a>
                 </li>
                 <li>
-                    <a href="/creations/">Creations</a>
+                    <a href="/creations/"{% if page.url contains "/creations/" %} class="active" aria-current="page"{% endif %}>Creations</a>
                 </li>
                 <li>
-                    <a href="/shop/">Shop</a>
+                    <a href="/shop/"{% if page.url contains "/shop/" %} class="active" aria-current="page"{% endif %}>Shop</a>
                 </li>
             </ul>
         </div>

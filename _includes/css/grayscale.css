@@ -132,6 +132,23 @@ a:focus-visible {
     transition-duration: .12s;
 }
 
+/* Current page: white text plus a small square just left of the link (home fills its ○ instead) */
+.navbar-custom .nav-links a.active {
+    position: relative;
+    color: var(--text-primary);
+}
+
+.navbar-custom .nav-links a.active:not(.home-active)::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -11px;
+    width: 4px;
+    height: 4px;
+    background-color: currentColor;
+    transform: translateY(-50%);
+}
+
 /* White links while the navbar is transparent over the home intro photo */
 .has-intro .navbar-custom:not(.top-nav-collapse) .nav-links a {
     color: var(--text-primary);
