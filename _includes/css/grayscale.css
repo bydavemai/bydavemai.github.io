@@ -369,6 +369,8 @@ img::-moz-selection {
     color: var(--text-primary);
     background-color: transparent;
     resize: vertical;
+    /* Can't be dragged shorter than one line, so the "Leave a hot take" placeholder always shows */
+    min-height: calc(var(--line-base) + 18px);
 }
 
 .thoughts-form textarea:focus {
