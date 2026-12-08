@@ -3,8 +3,8 @@
     <title>{% if page.title %}{{ page.title }}{% else %}{{ site.title }}{% endif %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="{{ site.description }}">
-    <link rel="icon" href="{{ "/favicon.svg" | prepend: site.baseurl }}" type="image/svg+xml">
-    <link rel="icon" href="{{ "/favicon.ico" | prepend: site.baseurl }}" sizes="any">
+    <link rel="icon" href="{{ "/favicon.svg" | prepend: site.baseurl }}?v={{ site.time | date: '%s' }}" type="image/svg+xml">
+    <link rel="icon" href="{{ "/favicon.ico" | prepend: site.baseurl }}?v={{ site.time | date: '%s' }}" sizes="any">
     <link rel="canonical" href="{{ page.url | replace:'index.html','' | prepend: site.baseurl | prepend: site.url }}">
 
     <!-- Bootstrap + site styles, versioned by build time so browsers fetch fresh CSS after each deploy -->
