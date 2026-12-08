@@ -327,6 +327,44 @@ img::-moz-selection {
     }
 }
 
+/* Thoughts easter egg */
+.thoughts .thoughts-left-heading {
+    margin-top: 40px;
+}
+
+.thoughts-form {
+    margin-top: 24px;
+}
+
+.thoughts-form textarea {
+    display: block;
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--text-secondary);
+    border-radius: 4px;
+    font: inherit;
+    color: var(--text-primary);
+    background-color: transparent;
+    resize: vertical;
+}
+
+.thoughts-form textarea:focus {
+    outline: 0;
+    border-color: var(--text-primary);
+}
+
+.thoughts-form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    margin-top: 12px;
+}
+
+.thoughts-form-status {
+    color: var(--text-secondary);
+}
+
 /* Shop Styles */
 .product-grid {
     display: grid;

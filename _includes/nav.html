@@ -8,7 +8,7 @@
                     {% if page.url == "/" %}<a class="page-scroll active home-active" href="#page-top" aria-label="home" aria-current="page">&#9679;</a>{% else %}<a href="/" aria-label="home">&#9675;</a>{% endif %}
                 </li>
                 <li>
-                    <a href="https://bydavemai.substack.com/" target="_blank" rel="noopener noreferrer">Thoughts</a>
+                    <a class="thoughts-link" href="https://bydavemai.substack.com/" target="_blank" rel="noopener noreferrer" data-every="{{ site.thoughts.every }}">Thoughts</a>
                 </li>
                 <li>
                     <a href="/creations/"{% if page.url contains "/creations/" %} class="active" aria-current="page"{% endif %}>Creations</a>

@@ -3,11 +3,14 @@
     {% include head.html %}
     <body id="page-top">
     {% include nav.html %}
+    <main id="page-main">
     <section class="content-section" style="padding-top: 150px;">
         <div class="content-column">
             {{ content }}
         </div>
     </section>
+    </main>
+    {% include thoughts.html %}
     {% include footer.html %}
     {% include js.html %}
     </body>

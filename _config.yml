@@ -33,6 +33,13 @@ collections:
 shop:
   currency: USD
 
+# Thoughts easter egg: every Nth click on the nav's "Thoughts" link shows the
+# hidden Thoughts view instead of opening Substack. 3 for testing; 42 for real.
+# api is the base URL of the hot-take submission backend (blank = not set up).
+thoughts:
+  every: 3
+  api:
+
 # Build settings
 markdown: kramdown
 permalink: pretty
