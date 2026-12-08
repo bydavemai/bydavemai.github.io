@@ -26,3 +26,21 @@ Cloudflare). Pushing to `master` rebuilds the site.
    show "Buy", or set `sold_out: true`. Purchase logic lives in
    `_includes/buy-button.html`.
 5. Add `published: false` to hide an item without deleting it.
+
+## Hidden Thoughts view
+
+Every Nth click on the nav's "Thoughts" link (`thoughts.every` in `_config.yml`)
+shows a hidden Thoughts view instead of opening Substack. Edit the greeting and
+hot takes in `_data/thoughts.yml`.
+
+Visitor hot takes are stored by a Cloudflare Worker + D1 database in
+`hot-takes-worker/` (served at https://api.bydavemai.com). New submissions wait
+for approval:
+
+    cd hot-takes-worker
+    ./review.sh              # list pending submissions
+    ./review.sh approve 12   # publish #12
+    ./review.sh reject 12    # delete #12
+    ./review.sh approved     # list published
+
+Redeploy the Worker after editing it with `npx wrangler deploy`.

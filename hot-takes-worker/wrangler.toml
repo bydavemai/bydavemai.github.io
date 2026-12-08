@@ -1,0 +1,13 @@
+# Hot-take submissions for the hidden Thoughts view. Deploy with `npx wrangler deploy`.
+name = "hot-takes"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+routes = [
+    { pattern = "api.bydavemai.com", custom_domain = true }
+]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "hot-takes"
+database_id = "70b9c292-392c-4bcc-8251-6af877dca437"
