@@ -1,18 +1,25 @@
 // Hot-take submissions for the hidden Thoughts view on bydavemai.com.
 //   GET  /takes  -> approved takes, oldest first: [{ text }]
 //   POST /takes  -> { text } is normalized and stored unapproved: { ok, pending }
-// Each new submission emails an alert; approve or reject them with review.sh.
+//   /review/:id?t=TOKEN -> review page with Approve/Delete buttons (linked from
+//                          the alert email; TOKEN is an HMAC of the id signed
+//                          with the REVIEW_SECRET Worker secret)
+// Each new submission emails an alert; review.sh also approves or rejects.
 
 const ALLOWED_ORIGINS = ['https://bydavemai.com', 'https://www.bydavemai.com'];
 const MAX_LENGTH = 280;
 const SUBMISSIONS_PER_HOUR = 5;
 const ALERT_FROM = 'alerts@notify.bydavemai.com';
 const ALERT_TO = 'david@bydavemai.com';
+const API_BASE = 'https://api.bydavemai.com';
 
 export default {
     async fetch(request, env, ctx) {
         const url = new URL(request.url);
         const cors = corsHeaders(request);
+
+        const reviewMatch = url.pathname.match(/^\/review\/(\d+)$/);
+        if (reviewMatch) return review(request, env, Number(reviewMatch[1]), url.searchParams.get('t') || '');
 
         if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
         if (url.pathname !== '/takes') return json({ error: 'Not found' }, 404, cors);
@@ -65,18 +72,91 @@ async function submit(request, env, ctx, cors) {
 
 async function sendAlert(env, id, text) {
     try {
+        const link = `${API_BASE}/review/${id}?t=${await signId(env, id)}`;
         await env.EMAIL.send({
             from: ALERT_FROM,
             to: ALERT_TO,
             subject: `New hot take #${id}: ${text.slice(0, 60)}`,
             text: `A visitor left a hot take on bydavemai.com:\n\n  "${text}"\n\n` +
-                `To publish it:  ./review.sh approve ${id}\n` +
-                `To delete it:   ./review.sh reject ${id}\n\n` +
-                `(Run these from the hot-takes-worker folder.)`,
+                `To approve or delete it, open this link and tap a button:\n${link}\n\n` +
+                `It stays hidden from visitors until you approve it. The link only works for this take.\n\n` +
+                `Fallback, from the hot-takes-worker folder on your Mac:\n` +
+                `  ./review.sh approve ${id}    or    ./review.sh reject ${id}`,
         });
     } catch (error) {
         console.error('Alert email failed', error.code || '', error.message);
     }
+}
+
+// Review page reached from the alert email's link. Opening it (GET) only shows
+// the take; approving or deleting needs a button press (POST), so link scanners
+// that pre-open email links can't change anything.
+async function review(request, env, id, token) {
+    if (!(await verifyId(env, id, token))) return page('Link not valid', '<p>This review link is invalid or incomplete.</p>', 403);
+
+    const take = await env.DB.prepare('SELECT text, approved FROM takes WHERE id = ?').bind(id).first();
+
+    if (request.method === 'POST') {
+        const form = await request.formData();
+        const action = form.get('action');
+        if (!take) return page('Already deleted', '<p>This hot take was already deleted.</p>');
+        if (action === 'approve') {
+            await env.DB.prepare('UPDATE takes SET approved = 1 WHERE id = ?').bind(id).run();
+            return page('Approved', `<blockquote>${escapeHtml(take.text)}</blockquote>` +
+                '<p>It will appear on your Thoughts view within about a minute.</p>');
+        }
+        if (action === 'reject') {
+            await env.DB.prepare('DELETE FROM takes WHERE id = ?').bind(id).run();
+            return page('Deleted', `<blockquote>${escapeHtml(take.text)}</blockquote><p>This hot take is gone for good.</p>`);
+        }
+        return page('Unknown action', '<p>Nothing was changed.</p>', 400);
+    }
+
+    if (!take) return page('Already deleted', '<p>This hot take was already deleted.</p>');
+    const status = take.approved ? 'Published on your site.' : 'Waiting for your approval.';
+    const approveButton = take.approved ? '' : '<button name="action" value="approve">Approve</button>';
+    return page(`Hot take #${id}`,
+        `<blockquote>${escapeHtml(take.text)}</blockquote><p class="muted">${status}</p>` +
+        `<form method="post">${approveButton}<button name="action" value="reject" class="danger">Delete</button></form>`);
+}
+
+function page(title, body, status = 200) {
+    const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>${escapeHtml(title)}</title>
+<style>
+body{margin:0;padding:48px 24px;background:#000;color:#fff;font:15px/24px -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+main{max-width:560px;margin:0 auto}h1{font-size:15px;font-weight:400;margin:0 0 24px}
+blockquote{margin:0 0 16px;padding-left:16px;border-left:2px solid #888}.muted{color:#888}
+form{display:flex;gap:12px;margin-top:24px}
+button{font:inherit;padding:10px 22px;border-radius:4px;border:1px solid #219ab3;background:#219ab3;color:#000;cursor:pointer}
+button.danger{background:transparent;border-color:#888;color:#fff}a{color:#219ab3}
+</style></head><body><main><h1>${escapeHtml(title)}</h1>${body}
+<p class="muted"><a href="https://bydavemai.com">bydavemai.com</a></p></main></body></html>`;
+    return new Response(html, {
+        status,
+        headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' },
+    });
+}
+
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+}
+
+async function hmacKey(env) {
+    return crypto.subtle.importKey('raw', new TextEncoder().encode(env.REVIEW_SECRET),
+        { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+}
+
+async function signId(env, id) {
+    const signature = await crypto.subtle.sign('HMAC', await hmacKey(env), new TextEncoder().encode(`take:${id}`));
+    return btoa(String.fromCharCode(...new Uint8Array(signature))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+async function verifyId(env, id, token) {
+    if (!env.REVIEW_SECRET || !/^[A-Za-z0-9_-]{43}$/.test(token)) return false;
+    const bytes = Uint8Array.from(atob(token.replace(/-/g, '+').replace(/_/g, '/') + '='), (c) => c.charCodeAt(0));
+    return crypto.subtle.verify('HMAC', await hmacKey(env), bytes, new TextEncoder().encode(`take:${id}`));
 }
 
 // Same cleanup as the site's js/grayscale.js, repeated here so it can't be skipped

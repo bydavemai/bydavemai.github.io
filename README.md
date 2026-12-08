@@ -35,7 +35,9 @@ hot takes in `_data/thoughts.yml`.
 
 Visitor hot takes are stored by a Cloudflare Worker + D1 database in
 `hot-takes-worker/` (served at https://api.bydavemai.com). New submissions wait
-for approval:
+for approval. Each one emails david@bydavemai.com a private review link with
+Approve/Delete buttons (signed with the `REVIEW_SECRET` Worker secret, set via
+`npx wrangler secret put REVIEW_SECRET`). From this Mac you can also run:
 
     cd hot-takes-worker
     ./review.sh              # list pending submissions
