@@ -74,7 +74,6 @@ document.addEventListener('mouseup', function(event) {
         savedActive.forEach(function(a) {
             a.classList.remove('active');
             a.removeAttribute('aria-current');
-            if (a.classList.contains('home-active')) a.textContent = '○';
         });
         link.classList.add('active');
         link.setAttribute('aria-current', 'page');
@@ -93,7 +92,6 @@ document.addEventListener('mouseup', function(event) {
         savedActive.forEach(function(a) {
             a.classList.add('active');
             a.setAttribute('aria-current', 'page');
-            if (a.classList.contains('home-active')) a.textContent = '●';
         });
         window.scrollTo(0, 0);
         updateNavbar();

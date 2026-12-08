@@ -1,11 +1,11 @@
     <!-- Navigation: always inline (no hamburger menu), pinned to the far left.
          The current page's link gets .active: white with a small square marker,
-         except home, where the ○ fills in to ● instead. -->
+         except home, where the dot in the mark (img/mai_mark.svg) fills in. -->
     <nav class="navbar navbar-custom navbar-fixed-top" role="navigation">
         <div class="nav-row">
             <ul class="nav-links">
                 <li>
-                    {% if page.url == "/" %}<a class="page-scroll active home-active" href="#page-top" aria-label="home" aria-current="page">&#9679;</a>{% else %}<a href="/" aria-label="home">&#9675;</a>{% endif %}
+                    {% if page.url == "/" %}<a class="page-scroll home-link active home-active" href="#page-top" aria-label="home" aria-current="page">{% include icons/mai-mark.svg %}</a>{% else %}<a class="home-link" href="/" aria-label="home">{% include icons/mai-mark.svg %}</a>{% endif %}
                 </li>
                 <li>
                     <a class="thoughts-link" href="https://bydavemai.substack.com/" target="_blank" rel="noopener noreferrer" data-every="{{ site.thoughts.every }}">Thoughts</a>

@@ -125,6 +125,30 @@ a:focus-visible {
     transition: color .5s ease-in-out;
 }
 
+/* Home link is the mai mark (inline SVG drawn in currentColor), sized to sit with the text */
+.navbar-custom .nav-links a.home-link {
+    display: flex;
+    align-items: center;
+    height: 50px;
+    padding: 0;
+}
+
+.navbar-custom .nav-links .mai-mark {
+    display: block;
+    width: auto;
+    height: 19px;
+}
+
+/* Like the old ○/●: the mark's dot is a hollow ring, and fills in on the home page */
+.mai-mark-dot-filled,
+.home-link.active .mai-mark-dot-ring {
+    display: none;
+}
+
+.home-link.active .mai-mark-dot-filled {
+    display: inline;
+}
+
 .navbar-custom .nav-links a:hover,
 .navbar-custom .nav-links a:focus {
     outline: 0;
