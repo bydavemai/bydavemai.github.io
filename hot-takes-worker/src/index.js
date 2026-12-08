@@ -4,7 +4,7 @@
 //   /review/:id?t=TOKEN -> review page with Approve/Delete buttons (linked from
 //                          the alert email; TOKEN is an HMAC of the id signed
 //                          with the REVIEW_SECRET Worker secret)
-// Each new submission emails an alert; review.sh also approves or rejects.
+// Each new submission emails an alert with the review link and dashboard steps.
 
 const ALLOWED_ORIGINS = ['https://bydavemai.com', 'https://www.bydavemai.com'];
 const MAX_LENGTH = 280;
@@ -12,6 +12,8 @@ const SUBMISSIONS_PER_HOUR = 5;
 const ALERT_FROM = 'alerts@notify.bydavemai.com';
 const ALERT_TO = 'david@bydavemai.com';
 const API_BASE = 'https://api.bydavemai.com';
+const DASHBOARD_D1_URL =
+    'https://dash.cloudflare.com/83a98dabfb8925687c99e841265de24f/workers/d1/databases/70b9c292-392c-4bcc-8251-6af877dca437';
 
 export default {
     async fetch(request, env, ctx) {
@@ -80,8 +82,15 @@ async function sendAlert(env, id, text) {
             text: `A visitor left a hot take on bydavemai.com:\n\n  "${text}"\n\n` +
                 `To approve or delete it, open this link and tap a button:\n${link}\n\n` +
                 `It stays hidden from visitors until you approve it. The link only works for this take.\n\n` +
-                `Fallback, from the hot-takes-worker folder on your Mac:\n` +
-                `  ./review.sh approve ${id}    or    ./review.sh reject ${id}`,
+                `If the link doesn't work, do it in the Cloudflare dashboard instead:\n` +
+                `1. Open ${DASHBOARD_D1_URL}\n` +
+                `   (sign in as bydavemai@gmail.com). If that doesn't land on the database, go to\n` +
+                `   Storage & databases > D1 SQL database > hot-takes.\n` +
+                `2. Click the Console tab.\n` +
+                `3. Paste ONE of these lines into the box and click Execute:\n` +
+                `   To approve:  UPDATE takes SET approved = 1 WHERE id = ${id};\n` +
+                `   To delete:   DELETE FROM takes WHERE id = ${id};\n` +
+                `4. Approved takes show on your site within about a minute.`,
         });
     } catch (error) {
         console.error('Alert email failed', error.code || '', error.message);
