@@ -1,5 +1,5 @@
 # Content for the hidden Thoughts easter egg (see _includes/thoughts.html).
 # Each hot take is its own paragraph; add new ones to the end of the list.
-intro: "Hello! If you've made it here, consider me flattered that you're interested in my brain's inner musings. Here are some of my hot takes."
+intro: "Hello! You've found my hot takes!"
 hot_takes:
   - Pineapple does not belong on pizza.

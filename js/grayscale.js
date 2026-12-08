@@ -131,9 +131,9 @@ document.addEventListener('mouseup', function(event) {
     }
 
     function addTake(list, text) {
-        var p = document.createElement('p');
-        p.textContent = text;
-        list.appendChild(p);
+        var item = document.createElement('li');
+        item.textContent = text;
+        list.appendChild(item);
     }
 
     function setupForm(root) {

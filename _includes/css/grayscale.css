@@ -332,6 +332,29 @@ img::-moz-selection {
     margin-top: 40px;
 }
 
+/* Hot takes are bulleted with the same small square that marks the current nav tab */
+.hot-takes {
+    margin: 0 0 20px;
+    padding: 0;
+    list-style: none;
+}
+
+.hot-takes li {
+    position: relative;
+    margin-bottom: 12px;
+    padding-left: 16px;
+}
+
+.hot-takes li::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    left: 0;
+    width: 4px;
+    height: 4px;
+    background-color: currentColor;
+}
+
 .thoughts-form {
     margin-top: 24px;
 }

@@ -7,6 +7,12 @@ routes = [
     { pattern = "api.bydavemai.com", custom_domain = true }
 ]
 
+# Alert email for each new submission (Cloudflare Email Sending, notify subdomain)
+[[send_email]]
+name = "EMAIL"
+allowed_sender_addresses = ["alerts@notify.bydavemai.com"]
+allowed_destination_addresses = ["david@bydavemai.com"]
+
 [[d1_databases]]
 binding = "DB"
 database_name = "hot-takes"

@@ -1,14 +1,16 @@
 // Hot-take submissions for the hidden Thoughts view on bydavemai.com.
 //   GET  /takes  -> approved takes, oldest first: [{ text }]
 //   POST /takes  -> { text } is normalized and stored unapproved: { ok, pending }
-// Approve or reject submissions with review.sh.
+// Each new submission emails an alert; approve or reject them with review.sh.
 
 const ALLOWED_ORIGINS = ['https://bydavemai.com', 'https://www.bydavemai.com'];
 const MAX_LENGTH = 280;
 const SUBMISSIONS_PER_HOUR = 5;
+const ALERT_FROM = 'alerts@notify.bydavemai.com';
+const ALERT_TO = 'david@bydavemai.com';
 
 export default {
-    async fetch(request, env) {
+    async fetch(request, env, ctx) {
         const url = new URL(request.url);
         const cors = corsHeaders(request);
 
@@ -22,13 +24,13 @@ export default {
             return json(results, 200, { ...cors, 'Cache-Control': 'public, max-age=60' });
         }
 
-        if (request.method === 'POST') return submit(request, env, cors);
+        if (request.method === 'POST') return submit(request, env, ctx, cors);
 
         return json({ error: 'Method not allowed' }, 405, cors);
     },
 };
 
-async function submit(request, env, cors) {
+async function submit(request, env, ctx, cors) {
     const origin = request.headers.get('Origin');
     if (origin && !ALLOWED_ORIGINS.includes(origin)) return json({ error: 'Forbidden' }, 403, cors);
 
@@ -54,9 +56,27 @@ async function submit(request, env, cors) {
 
     const duplicate = await env.DB.prepare('SELECT 1 FROM takes WHERE text = ? LIMIT 1').bind(text).first();
     if (!duplicate) {
-        await env.DB.prepare('INSERT INTO takes (text, ip_hash) VALUES (?, ?)').bind(text, ipHash).run();
+        const result = await env.DB.prepare('INSERT INTO takes (text, ip_hash) VALUES (?, ?)').bind(text, ipHash).run();
+        // Send the alert after responding, so a slow or failed email never blocks the visitor
+        ctx.waitUntil(sendAlert(env, result.meta.last_row_id, text));
     }
     return json({ ok: true, pending: true, text }, 201, cors);
+}
+
+async function sendAlert(env, id, text) {
+    try {
+        await env.EMAIL.send({
+            from: ALERT_FROM,
+            to: ALERT_TO,
+            subject: `New hot take #${id}: ${text.slice(0, 60)}`,
+            text: `A visitor left a hot take on bydavemai.com:\n\n  "${text}"\n\n` +
+                `To publish it:  ./review.sh approve ${id}\n` +
+                `To delete it:   ./review.sh reject ${id}\n\n` +
+                `(Run these from the hot-takes-worker folder.)`,
+        });
+    } catch (error) {
+        console.error('Alert email failed', error.code || '', error.message);
+    }
 }
 
 // Same cleanup as the site's js/grayscale.js, repeated here so it can't be skipped
