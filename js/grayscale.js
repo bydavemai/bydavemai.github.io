@@ -113,6 +113,40 @@ document.addEventListener('mouseup', function(event) {
         else hideThoughts();
     });
 
+    // Backdoor: 3 clicks within 2 seconds on the lens blemish in the home photo
+    // (a faint dark circle just below the water line, right of center) also opens
+    // the view. Coordinates are in pixels of img/garibaldi-bg-lake-only.JPG; the
+    // photo is drawn with background-size: cover, anchored bottom center.
+    // The hit area is exactly the blemish at every size; zooming in enlarges both.
+    var BLEMISH = { x: 3283, y: 2822, r: 56, imageWidth: 6000, imageHeight: 4000 };
+    var intro = document.querySelector('header.intro');
+    var blemishClicks = [];
+
+    if (intro) {
+        intro.addEventListener('click', function(event) {
+            var rect = intro.getBoundingClientRect();
+            var scale = Math.max(rect.width / BLEMISH.imageWidth, rect.height / BLEMISH.imageHeight);
+            var imageLeft = (rect.width - BLEMISH.imageWidth * scale) / 2;
+            var imageTop = rect.height - BLEMISH.imageHeight * scale;
+            var dx = event.clientX - rect.left - (imageLeft + BLEMISH.x * scale);
+            var dy = event.clientY - rect.top - (imageTop + BLEMISH.y * scale);
+            var radius = BLEMISH.r * scale;
+
+            if (dx * dx + dy * dy > radius * radius) {
+                blemishClicks = [];
+                return;
+            }
+            var now = Date.now();
+            blemishClicks = blemishClicks.filter(function(t) { return now - t < 2000; });
+            blemishClicks.push(now);
+            if (blemishClicks.length >= 3) {
+                blemishClicks = [];
+                history.pushState({ thoughts: true }, '');
+                showThoughts();
+            }
+        });
+    }
+
     // Tidy a visitor's hot take: collapse whitespace, fix "i", calm ALL CAPS and
     // repeated punctuation, capitalize each sentence, and end with punctuation
     function normalizeTake(text) {
