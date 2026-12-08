@@ -37,7 +37,7 @@ shop:
 # hidden Thoughts view instead of opening Substack. 3 for testing; 42 for real.
 # api is the hot-take submission backend (Cloudflare Worker in hot-takes-worker/).
 thoughts:
-  every: 3
+  every: 42
   api: https://api.bydavemai.com
 
 # Build settings
