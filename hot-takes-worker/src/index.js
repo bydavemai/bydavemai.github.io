@@ -82,6 +82,8 @@ async function sendAlert(env, id, text) {
             text: `A visitor left a hot take on bydavemai.com:\n\n  "${text}"\n\n` +
                 `To approve or delete it, open this link and tap a button:\n${link}\n\n` +
                 `It stays hidden from visitors until you approve it. The link only works for this take.\n\n` +
+                `Changed your mind after approving? Open the same link again anytime and tap Delete.\n` +
+                `It comes off your site within about a minute. Keep this email so you have the link.\n\n` +
                 `If the link doesn't work, do it in the Cloudflare dashboard instead:\n` +
                 `1. Open ${DASHBOARD_D1_URL}\n` +
                 `   (sign in as bydavemai@gmail.com). If that doesn't land on the database, go to\n` +
@@ -89,8 +91,8 @@ async function sendAlert(env, id, text) {
                 `2. Click the Console tab.\n` +
                 `3. Paste ONE of these lines into the box and click Execute:\n` +
                 `   To approve:  UPDATE takes SET approved = 1 WHERE id = ${id};\n` +
-                `   To delete:   DELETE FROM takes WHERE id = ${id};\n` +
-                `4. Approved takes show on your site within about a minute.`,
+                `   To delete (before or after approving):  DELETE FROM takes WHERE id = ${id};\n` +
+                `4. Changes show on your site within about a minute.`,
         });
     } catch (error) {
         console.error('Alert email failed', error.code || '', error.message);
@@ -116,13 +118,16 @@ async function review(request, env, id, token) {
         }
         if (action === 'reject') {
             await env.DB.prepare('DELETE FROM takes WHERE id = ?').bind(id).run();
-            return page('Deleted', `<blockquote>${escapeHtml(take.text)}</blockquote><p>This hot take is gone for good.</p>`);
+            return page('Deleted', `<blockquote>${escapeHtml(take.text)}</blockquote>` +
+                `<p>This hot take is gone for good${take.approved ? ' and will be off your site within about a minute' : ''}.</p>`);
         }
         return page('Unknown action', '<p>Nothing was changed.</p>', 400);
     }
 
     if (!take) return page('Already deleted', '<p>This hot take was already deleted.</p>');
-    const status = take.approved ? 'Published on your site.' : 'Waiting for your approval.';
+    const status = take.approved
+        ? 'Published on your site. Tap Delete to take it down.'
+        : 'Waiting for your approval.';
     const approveButton = take.approved ? '' : '<button name="action" value="approve">Approve</button>';
     return page(`Hot take #${id}`,
         `<blockquote>${escapeHtml(take.text)}</blockquote><p class="muted">${status}</p>` +

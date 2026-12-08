@@ -327,14 +327,15 @@ img::-moz-selection {
     }
 }
 
-/* Thoughts easter egg */
+/* Thoughts easter egg: my takes, takes left behind, and the submission box are
+   spaced apart as three sections */
 .thoughts .thoughts-left-heading {
-    margin-top: 40px;
+    margin-top: 56px;
 }
 
 /* Hot takes are bulleted with the same small square that marks the current nav tab */
 .hot-takes {
-    margin: 0 0 20px;
+    margin: 0;
     padding: 0;
     list-style: none;
 }
@@ -343,6 +344,15 @@ img::-moz-selection {
     position: relative;
     margin-bottom: 12px;
     padding-left: 16px;
+}
+
+.hot-takes li:last-child {
+    margin-bottom: 0;
+}
+
+.thoughts-left-list:empty::before {
+    content: "None yet. Be the first.";
+    color: var(--text-secondary);
 }
 
 .hot-takes li::before {
@@ -356,7 +366,7 @@ img::-moz-selection {
 }
 
 .thoughts-form {
-    margin-top: 24px;
+    margin-top: 56px;
 }
 
 .thoughts-form textarea {
@@ -368,9 +378,9 @@ img::-moz-selection {
     font: inherit;
     color: var(--text-primary);
     background-color: transparent;
-    resize: vertical;
-    /* Can't be dragged shorter than one line, so the "Leave a hot take" placeholder always shows */
-    min-height: calc(var(--line-base) + 18px);
+    /* Fixed three-line box (24px lines + padding + border); not resizable */
+    height: calc(3 * var(--line-base) + 18px);
+    resize: none;
 }
 
 .thoughts-form textarea:focus {
