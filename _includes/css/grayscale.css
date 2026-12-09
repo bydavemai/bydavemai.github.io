@@ -421,13 +421,8 @@ img::-moz-selection {
 }
 
 .thoughts-form-status,
-.thoughts-form-note,
 .hot-takes .take-from {
     color: var(--text-secondary);
-}
-
-.thoughts-form-note {
-    margin: 12px 0 0;
 }
 
 /* Shop Styles */
