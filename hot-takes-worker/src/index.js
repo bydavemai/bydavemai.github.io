@@ -1,6 +1,7 @@
 // Hot-take submissions for the hidden Thoughts view on bydavemai.com.
-//   GET  /takes  -> approved takes, oldest first: [{ text }]
-//   POST /takes  -> { text } is normalized and stored unapproved: { ok, pending }
+//   GET  /takes  -> approved takes, oldest first: [{ text, from }]
+//   POST /takes  -> { text } is normalized and stored unapproved, with the
+//                   visitor's approximate city/country: { ok, pending }
 //   /review/:id?t=TOKEN -> review page with Approve/Delete buttons (linked from
 //                          the alert email; TOKEN is an HMAC of the id signed
 //                          with the REVIEW_SECRET Worker secret)
@@ -28,9 +29,10 @@ export default {
 
         if (request.method === 'GET') {
             const { results } = await env.DB
-                .prepare('SELECT text FROM takes WHERE approved = 1 ORDER BY id LIMIT 500')
+                .prepare('SELECT text, city, country FROM takes WHERE approved = 1 ORDER BY id LIMIT 500')
                 .all();
-            return json(results, 200, { ...cors, 'Cache-Control': 'public, max-age=60' });
+            const takes = results.map((t) => ({ text: t.text, from: describeLocation(t.city, t.country) }));
+            return json(takes, 200, { ...cors, 'Cache-Control': 'public, max-age=60' });
         }
 
         if (request.method === 'POST') return submit(request, env, ctx, cors);
@@ -65,14 +67,22 @@ async function submit(request, env, ctx, cors) {
 
     const duplicate = await env.DB.prepare('SELECT 1 FROM takes WHERE text = ? LIMIT 1').bind(text).first();
     if (!duplicate) {
-        const result = await env.DB.prepare('INSERT INTO takes (text, ip_hash) VALUES (?, ?)').bind(text, ipHash).run();
+        // Approximate location from Cloudflare's IP geolocation; the IP itself is never stored
+        const cf = request.cf || {};
+        const city = cf.city || null;
+        const region = cf.region || null;
+        const country = cf.country && cf.country !== 'XX' && cf.country !== 'T1' ? cf.country : null;
+        const result = await env.DB
+            .prepare('INSERT INTO takes (text, ip_hash, city, region, country) VALUES (?, ?, ?, ?, ?)')
+            .bind(text, ipHash, city, region, country)
+            .run();
         // Send the alert after responding, so a slow or failed email never blocks the visitor
-        ctx.waitUntil(sendAlert(env, result.meta.last_row_id, text));
+        ctx.waitUntil(sendAlert(env, result.meta.last_row_id, text, [city, region, countryName(country)]));
     }
     return json({ ok: true, pending: true, text }, 201, cors);
 }
 
-async function sendAlert(env, id, text) {
+async function sendAlert(env, id, text, place) {
     try {
         const link = `${API_BASE}/review/${id}?t=${await signId(env, id)}`;
         await env.EMAIL.send({
@@ -80,6 +90,8 @@ async function sendAlert(env, id, text) {
             to: ALERT_TO,
             subject: `New hot take #${id}: ${text.slice(0, 60)}`,
             text: `A visitor left a hot take on bydavemai.com:\n\n  "${text}"\n\n` +
+                `Submitted from: ${place.filter(Boolean).join(', ') || 'unknown location'}\n` +
+                `If approved, it shows as: "${text} — ${describeLocation(place[0], null, place[2])}"\n\n` +
                 `To approve or delete it, open this link and tap a button:\n${link}\n\n` +
                 `It stays hidden from visitors until you approve it. The link only works for this take.\n\n` +
                 `Changed your mind after approving? Open the same link again anytime and tap Delete.\n` +
@@ -105,7 +117,7 @@ async function sendAlert(env, id, text) {
 async function review(request, env, id, token) {
     if (!(await verifyId(env, id, token))) return page('Link not valid', '<p>This review link is invalid or incomplete.</p>', 403);
 
-    const take = await env.DB.prepare('SELECT text, approved FROM takes WHERE id = ?').bind(id).first();
+    const take = await env.DB.prepare('SELECT text, approved, city, region, country FROM takes WHERE id = ?').bind(id).first();
 
     if (request.method === 'POST') {
         const form = await request.formData();
@@ -125,12 +137,16 @@ async function review(request, env, id, token) {
     }
 
     if (!take) return page('Already deleted', '<p>This hot take was already deleted.</p>');
+    const place = [take.city, take.region, countryName(take.country)].filter(Boolean).join(', ') || 'unknown location';
+    const preview = `${take.text} — ${describeLocation(take.city, take.country)}`;
     const status = take.approved
         ? 'Published on your site. Tap Delete to take it down.'
         : 'Waiting for your approval.';
     const approveButton = take.approved ? '' : '<button name="action" value="approve">Approve</button>';
     return page(`Hot take #${id}`,
-        `<blockquote>${escapeHtml(take.text)}</blockquote><p class="muted">${status}</p>` +
+        `<blockquote>${escapeHtml(take.text)}</blockquote>` +
+        `<p class="muted">Submitted from ${escapeHtml(place)}.<br>Shows on your site as: ${escapeHtml(preview)}</p>` +
+        `<p class="muted">${status}</p>` +
         `<form method="post">${approveButton}<button name="action" value="reject" class="danger">Delete</button></form>`);
 }
 
@@ -171,6 +187,22 @@ async function verifyId(env, id, token) {
     if (!env.REVIEW_SECRET || !/^[A-Za-z0-9_-]{43}$/.test(token)) return false;
     const bytes = Uint8Array.from(atob(token.replace(/-/g, '+').replace(/_/g, '/') + '='), (c) => c.charCodeAt(0));
     return crypto.subtle.verify('HMAC', await hmacKey(env), bytes, new TextEncoder().encode(`take:${id}`));
+}
+
+// Public attribution, e.g. "someone in Seattle, United States"
+function describeLocation(city, countryCode, countryFullName) {
+    const country = countryFullName || countryName(countryCode);
+    const place = [city, country].filter(Boolean).join(', ');
+    return place ? `someone in ${place}` : 'someone somewhere';
+}
+
+function countryName(code) {
+    if (!code) return null;
+    try {
+        return new Intl.DisplayNames(['en'], { type: 'region' }).of(code) || code;
+    } catch {
+        return code;
+    }
 }
 
 // Same cleanup as the site's js/grayscale.js, repeated here so it can't be skipped

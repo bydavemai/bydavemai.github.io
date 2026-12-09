@@ -162,9 +162,16 @@ document.addEventListener('mouseup', function(event) {
         return s.slice(0, 280);
     }
 
-    function addTake(list, text) {
+    // Visitor takes end with a gray attribution, e.g. "— someone in Seattle, United States"
+    function addTake(list, text, from) {
         var item = document.createElement('li');
         item.textContent = text;
+        if (from) {
+            var attribution = document.createElement('span');
+            attribution.className = 'take-from';
+            attribution.textContent = ' \u2014 ' + from;
+            item.appendChild(attribution);
+        }
         list.appendChild(item);
     }
 
@@ -178,7 +185,7 @@ document.addEventListener('mouseup', function(event) {
         if (api) {
             fetch(api + '/takes')
                 .then(function(r) { return r.ok ? r.json() : []; })
-                .then(function(takes) { takes.forEach(function(t) { addTake(list, t.text); }); })
+                .then(function(takes) { takes.forEach(function(t) { addTake(list, t.text, t.from); }); })
                 .catch(function() {});
         }
 
