@@ -29,9 +29,9 @@ export default {
 
         if (request.method === 'GET') {
             const { results } = await env.DB
-                .prepare('SELECT text, city, country FROM takes WHERE approved = 1 ORDER BY id LIMIT 500')
+                .prepare('SELECT text, city, region, country FROM takes WHERE approved = 1 ORDER BY id LIMIT 500')
                 .all();
-            const takes = results.map((t) => ({ text: t.text, from: describeLocation(t.city, t.country) }));
+            const takes = results.map((t) => ({ text: t.text, from: describeLocation(t.city, t.region, t.country) }));
             return json(takes, 200, { ...cors, 'Cache-Control': 'public, max-age=60' });
         }
 
@@ -91,7 +91,7 @@ async function sendAlert(env, id, text, place) {
             subject: `New hot take #${id}: ${text.slice(0, 60)}`,
             text: `A visitor left a hot take on bydavemai.com:\n\n  "${text}"\n\n` +
                 `Submitted from: ${place.filter(Boolean).join(', ') || 'unknown location'}\n` +
-                `If approved, it shows as: "${text} — ${describeLocation(place[0], null, place[2])}"\n\n` +
+                `If approved, it shows as: "${text} — ${describeLocation(place[0], place[1], null, place[2])}"\n\n` +
                 `To approve or delete it, open this link and tap a button:\n${link}\n\n` +
                 `It stays hidden from visitors until you approve it. The link only works for this take.\n\n` +
                 `Changed your mind after approving? Open the same link again anytime and tap Delete.\n` +
@@ -138,7 +138,7 @@ async function review(request, env, id, token) {
 
     if (!take) return page('Already deleted', '<p>This hot take was already deleted.</p>');
     const place = [take.city, take.region, countryName(take.country)].filter(Boolean).join(', ') || 'unknown location';
-    const preview = `${take.text} — ${describeLocation(take.city, take.country)}`;
+    const preview = `${take.text} — ${describeLocation(take.city, take.region, take.country)}`;
     const status = take.approved
         ? 'Published on your site. Tap Delete to take it down.'
         : 'Waiting for your approval.';
@@ -189,10 +189,12 @@ async function verifyId(env, id, token) {
     return crypto.subtle.verify('HMAC', await hmacKey(env), bytes, new TextEncoder().encode(`take:${id}`));
 }
 
-// Public attribution, e.g. "someone in Seattle, United States"
-function describeLocation(city, countryCode, countryFullName) {
+// Public attribution, e.g. "someone in Seattle, Washington, United States".
+// Region (state/province) is included when known and not just a repeat of the city.
+function describeLocation(city, region, countryCode, countryFullName) {
     const country = countryFullName || countryName(countryCode);
-    const place = [city, country].filter(Boolean).join(', ');
+    const parts = [city, region && region !== city ? region : null, country];
+    const place = parts.filter(Boolean).join(', ');
     return place ? `someone in ${place}` : 'someone somewhere';
 }
 
